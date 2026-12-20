@@ -1,0 +1,8 @@
+# Accepted vulnerabilities, one ID per line. Trivy skips these in every scan.
+#
+# Only add an entry after reviewing the finding. Always record why it is
+# accepted, who owns the decision, and when it must be re-reviewed:
+#
+# CVE-2099-0000  # reason: code path not reachable; owner: platform-team; expires: 2099-01-01
+#
+# Prefer fixing (upgrade the dependency or base image) over ignoring.
