@@ -39,7 +39,7 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
           if ! docker pull --quiet "$image"; then
-            msg="No published image found at \`$image\`. Push to main first so CI publishes one."
+            msg="Could not pull \`$image\` (not published yet, or no access). Push to main first so CI publishes one."
             echo "::error::$msg"
             echo "### Scheduled scan: $msg" >> "$GITHUB_STEP_SUMMARY"
             exit 1
@@ -47,6 +47,7 @@ jobs:
           echo "ref=$image" >> "$GITHUB_OUTPUT"
 
       - name: Scan image (gate)
+        id: scan_image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.ref }}
@@ -60,13 +61,7 @@ jobs:
 
       - name: Write scan results to job summary
         if: ${{ !cancelled() && steps.image.outcome == 'success' }}
-        run: |
-          {
-            echo "### Trivy: ${{ steps.image.outputs.ref }}"
-            echo '```'
-            if [ -s trivy-image.txt ]; then cat trivy-image.txt; else echo "No CRITICAL/HIGH findings."; fi
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: .github/scripts/scan-summary.sh "${{ steps.image.outputs.ref }}" "${{ steps.scan_image.outcome }}" trivy-image.txt
 
       - name: Image scan (SARIF)
         if: ${{ !cancelled() && steps.image.outcome == 'success' && env.CODE_SCANNING == 'true' }}
