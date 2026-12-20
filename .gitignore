@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Test / coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Scan outputs
+trivy-*.json
+trivy-*.txt
+*.sarif
+
+# Local agent workspace
+.superpowers/
